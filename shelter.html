@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hogares y Refugios - Buenos Amigos</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-green: #a8afd5;
+            --primary-blue: #B8D4E3;
+            --primary-coral: #FFB5B5;
+            --gray-light: #F8F9FA;
+            --gray-medium: #6C757D;
+            --gray-dark: #343A40;
+            --success: #D4EDDA;
+            --warning: #FFF3CD;
+            --error: #F8D7DA;
+            --info: #D1ECF1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-light);
+            color: var(--gray-dark);
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(168, 213, 186, 0.1) 100%);
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E9ECEF;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .nav-link {
+            color: var(--gray-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-green);
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #E9ECEF;
+            background: white;
+            color: var(--gray-medium);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-blue);
+        }
+
+        #map {
+            height: 400px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .shelter-card {
+            cursor: pointer;
+        }
+
+        .shelter-type {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .type-refuge {
+            background-color: var(--info);
+            color: #0C5460;
+        }
+
+        .type-home {
+            background-color: var(--success);
+            color: #0611a3a9;
+        }
+
+        .type-organization {
+            background-color: var(--warning);
+            color: #856404;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 20px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #E9ECEF;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(184, 212, 227, 0.1);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .service-tag {
+            display: inline-block;
+            background-color: var(--gray-light);
+            color: var(--gray-dark);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            margin: 2px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .success-message,
+        .error-message {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            display: none;
+        }
+
+        .success-message {
+            background-color: var(--success);
+            color: #155724;
+        }
+
+        .error-message {
+            background-color: var(--error);
+            color: #721c24;
+        }
+
+        .file-upload {
+            border: 2px dashed #E9ECEF;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary-blue);
+            background-color: rgba(184, 212, 227, 0.05);
+        }
+
+        .preview-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl">🐾</span>
+                        <span class="ml-2 text-xl font-bold text-gray-800">Buenos Amigos</span>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Inicio</a>
+                        <a href="report.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Reportar</a>
+                        <a href="adopt.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Adoptar</a>
+                        <a href="shelter.html"
+                            class="nav-link px-3 py-2 rounded-md text-sm font-medium text-blue-600">Hogares</a>
+                        <a href="search.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Buscar</a>
+                        <a href="resources.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Recursos</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Inicio</a>
+                <a href="report.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Reportar</a>
+                <a href="adopt.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Adoptar</a>
+                <a href="shelter.html"
+                    class="nav-link block px-3 py-2 rounded-md text-base font-medium text-blue-600">Hogares</a>
+                <a href="search.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Buscar</a>
+                <a href="resources.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Recursos</a>
+            </div>
+        </div>
+    </nav>
+    <!-- Hero Section -->
+    <section class="hero-bg py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Hogares y <span class="text-blue-500">Refugios</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    Conecta con refugios, protectoras y hogares de acogida.
+                    Únete a la red de personas que hacen la diferencia cada día.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="btn-primary" onclick="openShelterRegistrationModal()">Registrarme como Hogar</button>
+                    <a href="#map-section" class="btn-secondary">Ver en Mapa</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Stats Section -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="reveal-element">
+                    <div class="text-3xl font-bold text-blue-500 mb-2" id="count-refuges">0</div>
+                    <p class="text-gray-600 font-medium">Refugios Activos</p>
+                </div>
+                <div class="reveal-element">
+                    <div class="text-3xl font-bold text-blue-500 mb-2" id="count-homes">0</div>
+                    <p class="text-gray-600 font-medium">Hogares de Acogida</p>
+                </div>
+                <div class="reveal-element">
+                    <div class="text-3xl font-bold text-blue-500 mb-2" id="count-animals">0</div>
+                    <p class="text-gray-600 font-medium">Animales Alojados</p>
+                </div>
+                <div class="reveal-element">
+                    <div class="text-3xl font-bold text-blue-500 mb-2" id="count-volunteers">0</div>
+                    <p class="text-gray-600 font-medium">Voluntarios</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Map Section -->
+    <section id="map-section" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Mapa de Hogares y Refugios</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Encuentra refugios y hogares de acogida en tu área. Los puntos azules indican refugios,
+                    verdes hogares de acogida y naranja organizaciones.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="card p-6 sticky top-24">
+                        <h3 class="text-lg font-semibold mb-4">Filtros</h3>
+                        <div class="mb-6">
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Tipo</h4>
+                            <div class="space-y-2">
+                                <button class="filter-btn active w-full text-left" data-type="all">
+                                    Todos
+                                </button>
+                                <button class="filter-btn w-full text-left" data-type="refuge">
+                                    🔵 Refugio
+                                </button>
+                                <button class="filter-btn w-full text-left" data-type="home">
+                                    🟢 Hogar de acogida
+                                </button>
+                                <button class="filter-btn w-full text-left" data-type="organization">
+                                    🟠 Organización
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Servicios</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" data-service="adoption">
+                                    <span class="text-sm">Adopción</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" data-service="temporary">
+                                    <span class="text-sm">Acogida temporal</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" data-service="emergency">
+                                    <span class="text-sm">Emergencias</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" data-service="sterilization">
+                                    <span class="text-sm">Esterilización</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Refugios Destacados</h4>
+                            <div id="featured-shelters" class="space-y-3">
+                                <!-- Featured shelters will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Map -->
+                <div class="lg:col-span-3">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Shelters List Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Refugios y Hogares</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Conoce a las personas y organizaciones que trabajan día a día por el bienestar animal.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="shelters-grid">
+                <!-- Shelters will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+    <!-- How to Help Section -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">¿Cómo Puedes Ayudar?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Hay muchas formas de contribuir a la causa animal. Cada pequeña acción hace una gran diferencia.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">🏠</div>
+                    <h3 class="text-lg font-semibold mb-3">Hogar de Acogida</h3>
+                    <p class="text-gray-600 text-sm mb-4">
+                        ¿Querés ser hogar de tránsito o adoptar?
+                        Registrate y elegí cómo ayudar a un animal que necesita un lugar seguro.
+                    </p>
+                    <button class="btn-secondary text-sm" onclick="openShelterRegistrationModal()">Registrarme</button>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">🤝</div>
+                    <h3 class="text-lg font-semibold mb-3">Voluntariado</h3>
+                    <p class="text-gray-600 text-sm mb-4">
+                        Dedica tu tiempo para ayudar en refugios, pasear perros, alimentar gatos o participar en
+                        rescates.
+                    </p>
+                    <button class="btn-secondary text-sm" onclick="showVolunteerInfo()">Más Info</button>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">💰</div>
+                    <h3 class="text-lg font-semibold mb-3">Donaciones</h3>
+                    <p class="text-gray-600 text-sm mb-4">
+                        Tu donación salva vidas y conecta animales con familias. Ayudanos a seguir ayudando.
+                    </p>
+                    <button class="btn-secondary text-sm" onclick="showDonationInfo()">Donar</button>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">📢</div>
+                    <h3 class="text-lg font-semibold mb-3">Difusión</h3>
+                    <p class="text-gray-600 text-sm mb-4">
+                        Comparte casos de animales perdidos y en adopción en tus redes sociales para aumentar su
+                        visibilidad.
+                    </p>
+                    <button class="btn-secondary text-sm" onclick="showDiffusionInfo()">Compartir</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Shelter Registration Modal -->
+    <div id="shelter-registration-modal" class="modal">
+        <div class="modal-content p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Registrarme como Hogar/Refugio</h2>
+                <button onclick="closeShelterRegistrationModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <form id="shelter-registration-form">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="form-group">
+                        <label class="form-label">Tipo *</label>
+                        <select class="form-input" name="type" required>
+                            <option value="">Selecciona</option>
+                            <option value="refuge">Refugio/Protectora</option>
+                            <option value="home">Hogar de Acogida</option>
+                            <option value="organization">Organización</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" class="form-input" name="name" placeholder="Nombre del refugio/hogar"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Persona de contacto *</label>
+                        <input type="text" class="form-input" name="contact-person" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono *</label>
+                        <input type="tel" class="form-input" name="phone" placeholder="612 345 678" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-input" name="email" placeholder="tu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" class="form-input" name="address" placeholder="Calle, número, ciudad...">
+                </div>
+
+                <!-- Fotos -->
+                <div class="form-group">
+                    <label class="form-label">Subir fotos (máximo 3)</label>
+                    <div class="file-upload" id="photo-upload-area">
+                        <div class="text-center">
+                            <svg class="mx-auto h-8 w-8 text-gray-400 mb-2" stroke="currentColor" fill="none"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <p class="text-gray-600 text-sm">Haz clic para seleccionar fotos</p>
+                        </div>
+                        <input type="file" id="photo-input" name="photos" multiple accept="image/*" class="hidden">
+                    </div>
+                    <div id="photo-preview" class="mt-2 flex flex-wrap"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="form-group">
+                        <label class="form-label">Capacidad disponible</label>
+                        <input type="text" class="form-input" name="capacity" placeholder="Ej: 5 perros, 3 gatos">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Experiencia</label>
+                        <select class="form-input" name="experience">
+                            <option value="beginner">Principiante</option>
+                            <option value="intermediate">Intermedio</option>
+                            <option value="expert">Experto</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Servicios que ofreces</label>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="services" value="adoption">
+                            <span class="text-sm">Adopción</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="services" value="temporary">
+                            <span class="text-sm">Acogida temporal</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="services" value="emergency">
+                            <span class="text-sm">Emergencias</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="services" value="sterilization">
+                            <span class="text-sm">Esterilización</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="services" value="veterinary">
+                            <span class="text-sm">Atención veterinaria</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="services" value="education">
+                            <span class="text-sm">Educación</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preferencias de animales</label>
+                    <textarea class="form-input" name="preferences" rows="2"
+                        placeholder="¿Qué tipo de animales puedes acoger? ¿Tienes preferencias?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-input" name="description" rows="3"
+                        placeholder="Cuéntanos sobre tu refugio/hogar, experiencia, motivación..."></textarea>
+                </div>
+
+                <!-- Mensajes -->
+                <div id="form-success" class="success-message"></div>
+                <div id="form-error" class="error-message"></div>
+
+                <div class="form-group">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="mr-3" name="terms" required>
+                        <span class="text-sm text-gray-600">
+                            Acepto los términos y condiciones y la política de privacidad *
+                        </span>
+                    </label>
+                </div>
+                <div class="flex justify-end gap-4 mt-8">
+                    <button type="button" class="btn-secondary"
+                        onclick="closeShelterRegistrationModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Registrarme</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <span class="text-2xl">🐾</span>
+                    <span class="ml-2 text-xl font-bold">Buenos Amigos</span>
+                </div>
+                <p class="text-gray-400 mb-4">Conectando corazones y huellas en Buenos Aires</p>
+                <p class="text-sm text-gray-500">
+                    © 2024 Buenos Amigos. Todos los derechos reservados.
+                    Juntos hacemos la diferencia.
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // ✅ SUPABASE CONFIGURATION - ¡REEMPLAZA CON TUS DATOS!
+        const SUPABASE_URL = 'https://vmydonklskxeodgvuqvj.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZteWRvbmtsc2t4ZW9kZ3Z1cXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2NDI2OTcsImV4cCI6MjA4NTIxODY5N30.vhpknrBFzMmRhzZeMsfbJM6QjQgzYz1Kh8rDQel0GSI';
+
+        // Inicializar Supabase
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentPhotos = [];
+        let map;
+        let markers = [];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            setupFileUpload();
+            setupFormSubmission();
+            loadSheltersFromSupabase(); // ✅ Cargar desde Supabase
+            setupFilters();
+            setupScrollAnimations();
+        });
+
+        // ✅ Cargar refugios desde Supabase
+        async function loadSheltersFromSupabase() {
+            const grid = document.getElementById('shelters-grid');
+            grid.innerHTML = '<div class="col-span-full text-center py-8">Cargando refugios...</div>';
+
+            try {
+                const { data: shelters, error } = await supabaseClient
+                    .from('shelters')
+                    .select('*')
+                    .in('status', ['active', 'pending'])
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                // Mapear snake_case a camelCase
+                const mappedShelters = shelters.map(s => ({
+                    ...s,
+                    contactPerson: s.contact_person,
+                    date: s.created_at ? s.created_at.split('T')[0] : new Date().toISOString().split('T')[0]
+                }));
+
+                updateStats(mappedShelters);
+                populateSheltersGrid(mappedShelters);
+                initializeMap(mappedShelters); // Inicializar mapa con datos reales
+            } catch (error) {
+                console.error("Error al cargar refugios:", error);
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-red-600">Error al cargar los refugios.</div>`;
+            }
+        }
+
+        function updateStats(shelters) {
+            const refuges = shelters.filter(s => s.type === 'refuge').length;
+            const homes = shelters.filter(s => s.type === 'home').length;
+            // Estimación simple de animales
+            const animals = shelters.reduce((sum, shelter) => {
+                if (shelter.capacity && shelter.capacity.includes('perros')) {
+                    const match = shelter.capacity.match(/(\d+)\s*perros/);
+                    if (match) sum += parseInt(match[1]);
+                }
+                if (shelter.capacity && shelter.capacity.includes('gatos')) {
+                    const match = shelter.capacity.match(/(\d+)\s*gatos/);
+                    if (match) sum += parseInt(match[1]);
+                }
+                return sum;
+            }, 0);
+            document.getElementById('count-refuges').textContent = refuges;
+            document.getElementById('count-homes').textContent = homes;
+            document.getElementById('count-animals').textContent = animals;
+            document.getElementById('count-volunteers').textContent = shelters.length;
+        }
+
+        function initializeMap(shelters) {
+            // Center on Buenos Aires
+            map = L.map('map').setView([-34.6037, -58.3816], 12);
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            // Add markers for all shelters
+            addShelterMarkers(shelters);
+        }
+
+        function addShelterMarkers(shelters) {
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            shelters.forEach(shelter => {
+                let markerColor;
+                let icon;
+                switch (shelter.type) {
+                    case 'refuge':
+                        markerColor = '#3498DB';
+                        icon = '🏠';
+                        break;
+                    case 'home':
+                        markerColor = '#27AE60';
+                        icon = '🏡';
+                        break;
+                    case 'organization':
+                        markerColor = '#F39C12';
+                        icon = '🏢';
+                        break;
+                    default:
+                        markerColor = '#9B59B6';
+                }
+
+                // Si tiene coordenadas, usarlas. Si no, usar dirección aproximada
+                let location = [-34.6037, -58.3816]; // Default Buenos Aires
+                if (shelter.coordinates && shelter.coordinates.lat && shelter.coordinates.lng) {
+                    location = [shelter.coordinates.lat, shelter.coordinates.lng];
+                }
+
+                const marker = L.circleMarker(location, {
+                    color: markerColor,
+                    fillColor: markerColor,
+                    fillOpacity: 0.8,
+                    radius: 8,
+                    weight: 2
+                }).addTo(map);
+
+                // Create popup content
+                const firstPhoto = shelter.photos && shelter.photos[0] ? shelter.photos[0] : '';
+                const popupContent = `
+<div class="popup-content" style="max-width: 200px;">
+${firstPhoto ? `<img src="${firstPhoto}" alt="${shelter.name}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">` : ''}
+<h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600;">${shelter.name || 'Sin nombre'}</h3>
+<p style="margin: 0 0 4px 0; font-size: 12px; color: #6C757D;">${shelter.address || ''}</p>
+<p style="margin: 0 0 8px 0; font-size: 12px; line-height: 1.4;">${shelter.description || ''}</p>
+<div style="margin: 8px 0;">
+${shelter.services ? shelter.services.map(service => {
+                    const serviceNames = {
+                        adoption: 'Adopción',
+                        temporary: 'Acogida',
+                        emergency: 'Emergencias',
+                        sterilization: 'Esterilización',
+                        veterinary: 'Veterinaria',
+                        education: 'Educación',
+                        volunteer: 'Voluntariado'
+                    };
+                    return `<span style="background: #E9ECEF; color: #6C757D; padding: 2px 6px; border-radius: 8px; font-size: 9px; margin-right: 4px;">${serviceNames[service] || service}</span>`;
+                }).join('') : ''}
+</div>
+<p style="margin: 8px 0 0 0; font-size: 12px; font-weight: 500;">📧 ${shelter.email || ''}</p>
+<p style="margin: 4px 0 0 0; font-size: 12px; font-weight: 500;">📞 ${shelter.phone || ''}</p>
+</div>
+`;
+                marker.bindPopup(popupContent);
+                marker.shelterData = shelter;
+                markers.push(marker);
+            });
+        }
+
+        function populateSheltersGrid(shelters) {
+            const grid = document.getElementById('shelters-grid');
+            if (shelters.length === 0) {
+                grid.innerHTML = `
+<div class="col-span-full text-center py-16">
+<div class="text-6xl mb-6">🏠</div>
+<h3 class="text-2xl font-semibold mb-4">Aún no hay refugios registrados</h3>
+<p class="text-gray-600 mb-6 max-w-md mx-auto">
+Registra tu refugio o hogar de acogida y únete a la red de personas que ayudan a los animales.
+</p>
+<button class="btn-primary" onclick="openShelterRegistrationModal()">Registrarme como Hogar</button>
+</div>
+`;
+                return;
+            }
+            grid.innerHTML = shelters.map(shelter => {
+                const typeClass = shelter.type === 'refuge' ? 'type-refuge' :
+                    shelter.type === 'home' ? 'type-home' : 'type-organization';
+                const typeText = shelter.type === 'refuge' ? 'Refugio' :
+                    shelter.type === 'home' ? 'Hogar' : 'Organización';
+
+                const firstPhoto = shelter.photos && shelter.photos[0] ? shelter.photos[0] : '';
+
+                return `
+<div class="card shelter-card" onclick="focusOnShelter(${JSON.stringify(shelter).replace(/"/g, '&quot;')})">
+${firstPhoto ? `<img src="${firstPhoto}" alt="${shelter.name}" class="w-full h-48 object-cover">` :
+                        '<div class="w-full h-48 bg-gray-200 flex items-center justify-center">📷</div>'}
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-lg font-semibold">${shelter.name || 'Sin nombre'}</h3>
+<span class="shelter-type ${typeClass}">${typeText}</span>
+</div>
+<p class="text-gray-600 text-sm mb-3">${shelter.address || ''}</p>
+<p class="text-gray-700 text-sm mb-4 line-clamp-2">${shelter.description || ''}</p>
+<div class="mb-4">
+<div class="flex justify-between text-sm mb-1">
+<span class="text-gray-600">Capacidad:</span>
+<span class="font-medium">${shelter.capacity || 'No especificada'}</span>
+</div>
+</div>
+<div class="flex flex-wrap gap-1 mb-4">
+${shelter.services ? shelter.services.slice(0, 3).map(service => {
+                            const serviceNames = {
+                                adoption: 'Adopción',
+                                temporary: 'Acogida',
+                                emergency: 'Emergencias',
+                                sterilization: 'Esterilización',
+                                veterinary: 'Veterinaria',
+                                education: 'Educación',
+                                volunteer: 'Voluntariado'
+                            };
+                            return `<span class="service-tag">${serviceNames[service] || service}</span>`;
+                        }).join('') : ''}
+</div>
+<div class="text-xs text-gray-500">
+<p>📧 ${shelter.email || ''}</p>
+<p>📞 ${shelter.phone || ''}</p>
+</div>
+</div>
+</div>
+`;
+            }).join('');
+        }
+
+        function populateFeaturedShelters(shelters) {
+            const container = document.getElementById('featured-shelters');
+            if (shelters.length === 0) {
+                container.innerHTML = `
+<div class="text-center py-4 text-gray-500">
+<p class="text-sm">Aún no hay refugios destacados</p>
+<p class="text-xs mt-1">Sé el primero en registrarte!</p>
+</div>
+`;
+                return;
+            }
+            const featured = shelters.slice(0, 4);
+            container.innerHTML = featured.map(shelter => `
+<div class="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors" onclick="focusOnShelter(${JSON.stringify(shelter).replace(/"/g, '&quot;')})">
+<div class="flex items-center justify-between">
+<div>
+<h4 class="font-medium text-sm">${shelter.name}</h4>
+</div>
+<div class="text-xs text-gray-500">
+${shelter.type === 'refuge' ? '🏠' : shelter.type === 'home' ? '🏡' : '🏢'}
+</div>
+</div>
+</div>
+`).join('');
+        }
+
+        // File upload with compression
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('photo-upload-area');
+            const photoInput = document.getElementById('photo-input');
+            const previewContainer = document.getElementById('photo-preview');
+
+            uploadArea.addEventListener('click', () => {
+                photoInput.click();
+            });
+
+            photoInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        function handleFiles(files) {
+            const previewContainer = document.getElementById('photo-preview');
+            const maxFiles = 3;
+
+            if (currentPhotos.length + files.length > maxFiles) {
+                alert(`Solo puedes subir máximo ${maxFiles} fotos.`);
+                return;
+            }
+
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("La imagen es demasiado grande. Por favor, usa una imagen menor a 5MB.");
+                    return;
+                }
+
+                // Guardar File para upload
+                currentPhotos.push(file);
+
+                // Preview local
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const previewImg = document.createElement('img');
+                    previewImg.src = e.target.result;
+                    previewImg.className = 'preview-image';
+                    previewContainer.appendChild(previewImg);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ✅ Upload to Supabase Storage con manejo de errores
+        async function uploadImageToStorage(file, folder = 'shelters') {
+            const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
+            try {
+                const { data, error } = await supabaseClient.storage
+                    .from('pet-images')
+                    .upload(fileName, file, { cacheControl: '3600', upsert: false });
+                if (error) {
+                    if (error.message.includes('Bucket not found') || error.statusCode === 404) {
+                        console.warn('⚠️ Bucket "pet-images" no existe. Guardando imagen como base64.');
+                        return await fileToBase64(file);
+                    }
+                    throw error;
+                }
+                const { data: urlData } = supabaseClient.storage.from('pet-images').getPublicUrl(fileName);
+                return urlData.publicUrl;
+            } catch (err) {
+                console.warn('⚠️ Error en Storage, usando base64:', err.message);
+                return await fileToBase64(file);
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadAllPhotos(files, folder = 'shelters') {
+            const filesArray = Array.isArray(files) ? files : [];
+            const urls = [];
+            for (const file of filesArray) {
+                if (file instanceof File) {
+                    urls.push(await uploadImageToStorage(file, folder));
+                } else if (typeof file === 'string' && file.length > 0) {
+                    urls.push(file);
+                }
+            }
+            return urls;
+        }
+
+        function sanitizeArray(value) {
+            if (Array.isArray(value)) return value.filter(v => v != null);
+            if (typeof value === 'string') { try { return JSON.parse(value); } catch { return []; } }
+            return [];
+        }
+
+        // Form submission
+        function setupFormSubmission() {
+            const form = document.getElementById('shelter-registration-form');
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const submitButton = form.querySelector('button[type="submit"]');
+                submitButton.innerHTML = '<span class="loading-spinner"></span> Registrando...';
+                submitButton.disabled = true;
+
+                try {
+                    const formData = new FormData(form);
+                    const services = Array.from(form.querySelectorAll('input[name="services"]:checked')).map(cb => cb.value);
+
+                    // ✅ Subir fotos a Storage primero
+                    submitButton.innerHTML = '<span class="loading-spinner"></span> Subiendo fotos...';
+                    const photoUrls = await uploadAllPhotos(currentPhotos, 'shelters');
+
+                    // Convert to snake_case for PostgreSQL
+                    const dbData = {
+                        type: formData.get('type'),
+                        name: formData.get('name'),
+                        contact_person: formData.get('contact-person'),
+                        phone: formData.get('phone'),
+                        email: formData.get('email'),
+                        address: formData.get('address') || null,
+                        capacity: formData.get('capacity') || null,
+                        experience: formData.get('experience') || 'beginner',
+                        services: sanitizeArray(services), // ✅ Array sanitizado
+                        preferences: formData.get('preferences') || null,
+                        description: formData.get('description') || null,
+                        photos: sanitizeArray(photoUrls), // ✅ Array sanitizado
+                        status: 'pending'
+                    };
+
+                    submitButton.innerHTML = '<span class="loading-spinner"></span> Guardando...';
+                    const { data, error } = await supabaseClient
+                        .from('shelters')
+                        .insert([dbData])
+                        .select();
+
+                    if (error) throw error;
+
+                    document.getElementById('form-success').textContent = "✅ ¡Registro enviado exitosamente!";
+                    document.getElementById('form-success').style.display = 'block';
+                    document.getElementById('form-error').style.display = 'none';
+
+                    // Reset and close after delay
+                    setTimeout(() => {
+                        form.reset();
+                        currentPhotos = [];
+                        document.getElementById('photo-preview').innerHTML = '';
+                        closeShelterRegistrationModal();
+                        loadSheltersFromSupabase(); // Recargar lista
+                    }, 2000);
+
+                } catch (error) {
+                    console.error("Error al registrar:", error);
+                    document.getElementById('form-error').textContent = `❌ Error: ${error.message}`;
+                    document.getElementById('form-error').style.display = 'block';
+                    document.getElementById('form-success').style.display = 'none';
+                } finally {
+                    submitButton.innerHTML = 'Registrarme';
+                    submitButton.disabled = false;
+                }
+            });
+        }
+
+        // Focus on shelter
+        function focusOnShelter(shelterStr) {
+            try {
+                const shelter = JSON.parse(shelterStr.replace(/&quot;/g, '"'));
+                if (shelter.coordinates && shelter.coordinates.lat && shelter.coordinates.lng) {
+                    map.setView([shelter.coordinates.lat, shelter.coordinates.lng], 15);
+                    // Find and open the marker popup
+                    const marker = markers.find(m =>
+                        m.shelterData.name === shelter.name &&
+                        m.shelterData.phone === shelter.phone
+                    );
+                    if (marker) {
+                        marker.openPopup();
+                    }
+                } else {
+                    // Centrar en Buenos Aires si no hay coordenadas
+                    map.setView([-34.6037, -58.3816], 12);
+                }
+            } catch (e) {
+                console.error("Error focusing shelter:", e);
+            }
+        }
+
+        // Setup filters (simplified - you can enhance later)
+        function setupFilters() {
+            // Basic implementation - you can expand with real filtering from Firestore
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    // TODO: Implement real filtering
+                });
+            });
+        }
+
+        // Open/close modal
+        function openShelterRegistrationModal() {
+            document.getElementById('shelter-registration-modal').classList.add('active');
+        }
+
+        function closeShelterRegistrationModal() {
+            document.getElementById('shelter-registration-modal').classList.remove('active');
+            document.getElementById('shelter-registration-form').reset();
+            currentPhotos = [];
+            document.getElementById('photo-preview').innerHTML = '';
+            document.getElementById('form-success').style.display = 'none';
+            document.getElementById('form-error').style.display = 'none';
+        }
+
+        // Info functions
+        function showVolunteerInfo() {
+            alert('Información de voluntariado enviada a tu email');
+        }
+        function showDonationInfo() {
+            alert('Redirigiendo a página de donaciones...');
+        }
+        function showDiffusionInfo() {
+            alert('Gracias por ayudar a difundir!');
+        }
+
+        // Setup scroll animations
+        function setupScrollAnimations() {
+            const revealElements = document.querySelectorAll('.reveal-element');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [20, 0],
+                            duration: 600,
+                            easing: 'easeOutQuad'
+                        });
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            revealElements.forEach(element => {
+                element.style.opacity = '0';
+                revealObserver.observe(element);
+            });
+        }
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+
+</html>

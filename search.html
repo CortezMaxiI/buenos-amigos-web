@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Búsqueda Avanzada - Buenos Amigos</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-green: #A8D5BA;
+            --primary-blue: #B8D4E3;
+            --primary-coral: #FFB5B5;
+            --gray-light: #F8F9FA;
+            --gray-medium: #6C757D;
+            --gray-dark: #343A40;
+            --success: #D4EDDA;
+            --warning: #FFF3CD;
+            --error: #F8D7DA;
+            --info: #D1ECF1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-light);
+            color: var(--gray-dark);
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(168, 213, 186, 0.1) 0%, rgba(184, 212, 227, 0.1) 100%);
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E9ECEF;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .nav-link {
+            color: var(--gray-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-green);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #E9ECEF;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(168, 213, 186, 0.1);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .search-result {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-result:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-lost {
+            background-color: var(--error);
+            color: #721C24;
+        }
+
+        .status-found {
+            background-color: var(--success);
+            color: #155724;
+        }
+
+        .status-adoption {
+            background-color: var(--info);
+            color: #0C5460;
+        }
+
+        .filter-tag {
+            display: inline-block;
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            margin: 2px;
+        }
+
+        .remove-filter {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            margin-left: 4px;
+            font-weight: bold;
+        }
+
+        .search-stats {
+            color: var(--gray-medium);
+            font-size: 0.875rem;
+            margin-bottom: 20px;
+        }
+
+        .sort-dropdown {
+            position: relative;
+        }
+
+        .sort-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #E9ECEF;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+            z-index: 10;
+            display: none;
+        }
+
+        .sort-menu.active {
+            display: block;
+        }
+
+        .sort-option {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sort-option:hover {
+            background-color: var(--gray-light);
+        }
+
+        .sort-option.active {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-medium);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl">🐾</span>
+                        <span class="ml-2 text-xl font-bold text-gray-800">Buenos Amigos</span>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Inicio</a>
+                        <a href="report.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Reportar</a>
+                        <a href="adopt.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Adoptar</a>
+                        <a href="shelter.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Hogares</a>
+                        <a href="search.html"
+                            class="nav-link px-3 py-2 rounded-md text-sm font-medium text-green-600">Buscar</a>
+                        <a href="resources.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Recursos</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Inicio</a>
+                <a href="report.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Reportar</a>
+                <a href="adopt.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Adoptar</a>
+                <a href="shelter.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Hogares</a>
+                <a href="search.html"
+                    class="nav-link block px-3 py-2 rounded-md text-base font-medium text-green-600">Buscar</a>
+                <a href="resources.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Recursos</a>
+            </div>
+        </div>
+    </nav>
+    <!-- Hero Section -->
+    <section class="hero-bg py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Búsqueda <span class="text-green-500">Avanzada</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    Encuentra exactamente lo que buscas con nuestros filtros avanzados.
+                    Desde mascotas perdidas hasta animales en adopción y refugios cercanos.
+                </p>
+            </div>
+        </div>
+    </section>
+    <!-- Search Section -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="card p-8">
+                <form id="advanced-search-form">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="form-group">
+                            <label class="form-label">Buscar por palabras clave</label>
+                            <input type="text" class="form-input" name="keywords"
+                                placeholder="Nombre, raza, ubicación...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Categoría</label>
+                            <select class="form-input" name="category">
+                                <option value="all">Todas las categorías</option>
+                                <option value="lost">Animales perdidos</option>
+                                <option value="found">Animales encontrados</option>
+                                <option value="adoption">En adopción</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tipo de animal</label>
+                            <select class="form-input" name="animal-type">
+                                <option value="all">Todos los animales</option>
+                                <option value="dog">Perros</option>
+                                <option value="cat">Gatos</option>
+                                <option value="bird">Aves</option>
+                                <option value="rabbit">Conejos</option>
+                                <option value="other">Otros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ubicación</label>
+                            <input type="text" class="form-input" name="location" placeholder="Ciudad, barrio...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fecha</label>
+                            <select class="form-input" name="date-range">
+                                <option value="all">Todas las fechas</option>
+                                <option value="today">Hoy</option>
+                                <option value="week">Esta semana</option>
+                                <option value="month">Este mes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center mt-8">
+                        <button type="button" class="btn-secondary" onclick="toggleAdvancedFilters()">
+                            🔍 Filtros avanzados
+                        </button>
+                        <div class="flex gap-4">
+                            <button type="button" class="btn-secondary" onclick="clearFilters()">Limpiar
+                                filtros</button>
+                            <button type="submit" class="btn-primary">Buscar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- Advanced Filters Section -->
+    <section id="advanced-filters" class="py-8 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Size Filter -->
+                <div class="filter-section">
+                    <h3 class="text-lg font-semibold mb-4">Tamaño</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="size" value="small">
+                            <span class="text-sm">Pequeño (menos de 10kg)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="size" value="medium">
+                            <span class="text-sm">Mediano (10-25kg)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="size" value="large">
+                            <span class="text-sm">Grande (25-40kg)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="size" value="xlarge">
+                            <span class="text-sm">Muy grande (más de 40kg)</span>
+                        </label>
+                    </div>
+                </div>
+                <!-- Age Filter -->
+                <div class="filter-section">
+                    <h3 class="text-lg font-semibold mb-4">Edad</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="age" value="puppy">
+                            <span class="text-sm">Cachorro (0-1 año)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="age" value="young">
+                            <span class="text-sm">Joven (1-3 años)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="age" value="adult">
+                            <span class="text-sm">Adulto (3-8 años)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="age" value="senior">
+                            <span class="text-sm">Senior (8+ años)</span>
+                        </label>
+                    </div>
+                </div>
+                <!-- Additional Filters -->
+                <div class="filter-section">
+                    <h3 class="text-lg font-semibold mb-4">Otros filtros</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="reward">
+                            <span class="text-sm">Con recompensa</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="vaccinated">
+                            <span class="text-sm">Vacunado</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" name="sterilized">
+                            <span class="text-sm">Esterilizado</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Active Filters & Results -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Active Filters -->
+            <div id="active-filters" class="mb-6">
+                <div class="flex flex-wrap gap-2" id="filter-tags">
+                    <!-- Active filters will be populated here -->
+                </div>
+            </div>
+            <!-- Results Header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                <div class="search-stats" id="search-stats">
+                    Cargando resultados...
+                </div>
+                <div class="sort-dropdown">
+                    <button class="btn-secondary text-sm" onclick="toggleSortMenu()">
+                        Ordenar por ▼
+                    </button>
+                    <div class="sort-menu" id="sort-menu">
+                        <div class="sort-option active" data-sort="date">Más recientes</div>
+                        <div class="sort-option" data-sort="name">Nombre (A-Z)</div>
+                        <div class="sort-option" data-sort="type">Tipo</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Search Results -->
+            <div id="search-results">
+                <div class="loading-message">Cargando casos...</div>
+            </div>
+            <!-- Pagination -->
+            <div id="pagination" class="flex justify-center items-center gap-2 mt-8">
+                <!-- Pagination will be populated here -->
+            </div>
+        </div>
+    </section>
+    <!-- Search Tips Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Consejos de Búsqueda</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Maximiza tus posibilidades de encontrar lo que buscas con estos consejos útiles.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">🔍</div>
+                    <h3 class="text-lg font-semibold mb-3">Usa palabras clave específicas</h3>
+                    <p class="text-gray-600 text-sm">
+                        En lugar de "perro", busca "golden retriever" o "perro grande marrón".
+                        Cuanto más específico, mejores resultados.
+                    </p>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">📍</div>
+                    <h3 class="text-lg font-semibold mb-3">Ajusta el radio de búsqueda</h3>
+                    <p class="text-gray-600 text-sm">
+                        Comienza con un radio pequeño (5-10 km) y amplía gradualmente si no encuentras resultados.
+                    </p>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">⏰</div>
+                    <h3 class="text-lg font-semibold mb-3">Filtra por fecha</h3>
+                    <p class="text-gray-600 text-sm">
+                        Los casos más recientes tienen más probabilidades de estar activos.
+                        Usa los filtros de fecha para encontrar publicaciones recientes.
+                    </p>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">🔔</div>
+                    <h3 class="text-lg font-semibold mb-3">Crea alertas</h3>
+                    <p class="text-gray-600 text-sm">
+                        Configura alertas automáticas para recibir notificaciones cuando se publiquen
+                        casos que coincidan con tus criterios de búsqueda.
+                    </p>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h3 class="text-lg font-semibold mb-3">Comparte en redes</h3>
+                    <p class="text-gray-600 text-sm">
+                        Si no encuentras lo que buscas, comparte tu búsqueda en redes sociales.
+                        A veces los contactos personales hacen la diferencia.
+                    </p>
+                </div>
+                <div class="card p-6 text-center reveal-element">
+                    <div class="text-4xl mb-4">🔄</div>
+                    <h3 class="text-lg font-semibold mb-3">Repite la búsqueda</h3>
+                    <p class="text-gray-600 text-sm">
+                        Los casos se actualizan constantemente. Repite tu búsqueda cada pocas horas
+                        para no perderte nuevas publicaciones.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <span class="text-2xl">🐾</span>
+                    <span class="ml-2 text-xl font-bold">Buenos Amigos</span>
+                </div>
+                <p class="text-gray-400 mb-4">Conectando corazones y huellas en Buenos Aires</p>
+                <p class="text-sm text-gray-500">
+                    © 2024 Buenos Amigos. Todos los derechos reservados.
+                    Juntos hacemos la diferencia.
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script>
+        // ✅ SUPABASE CONFIGURATION - ¡REEMPLAZA CON TUS DATOS!
+        const SUPABASE_URL = 'https://vmydonklskxeodgvuqvj.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZteWRvbmtsc2t4ZW9kZ3Z1cXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2NDI2OTcsImV4cCI6MjA4NTIxODY5N30.vhpknrBFzMmRhzZeMsfbJM6QjQgzYz1Kh8rDQel0GSI';
+
+        // Inicializar Supabase
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Variables globales
+        let allResults = [];
+        let filteredResults = [];
+        let currentSort = 'date';
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            setupFormSubmission();
+            setupSortMenu();
+            setupScrollAnimations();
+            loadAllData(); // ✅ Cargar datos desde Supabase
+        });
+
+        // ✅ Cargar datos con Supabase
+        async function loadAllData() {
+            const container = document.getElementById('search-results');
+            container.innerHTML = '<div class="loading-message">Cargando casos...</div>';
+
+            try {
+                // Cargar reports y adoptions en paralelo
+                const [reportsResult, adoptionsResult] = await Promise.all([
+                    supabaseClient
+                        .from('reports')
+                        .select('*')
+                        .in('status', ['pending', 'active', 'found'])
+                        .order('created_at', { ascending: false }),
+                    supabaseClient
+                        .from('adoptions')
+                        .select('*')
+                        .in('status', ['available', 'pending'])
+                        .order('created_at', { ascending: false })
+                ]);
+
+                if (reportsResult.error) throw reportsResult.error;
+                if (adoptionsResult.error) throw adoptionsResult.error;
+
+                allResults = [];
+
+                // Procesar reports - mapear snake_case a camelCase
+                reportsResult.data.forEach(data => {
+                    data.date = data.created_at ? data.created_at.split('T')[0] : new Date().toISOString().split('T')[0];
+                    data.reportType = data.report_type;
+                    data.animalName = data.animal_name;
+                    data.animalType = data.animal_type;
+                    data.contactName = data.contact_name;
+                    data.source = "report";
+                    allResults.push(data);
+                });
+
+                // Procesar adoptions - mapear snake_case a camelCase
+                adoptionsResult.data.forEach(data => {
+                    data.date = data.created_at ? data.created_at.split('T')[0] : new Date().toISOString().split('T')[0];
+                    data.reportType = "adoption";
+                    data.animalName = data.name;
+                    data.animalType = data.animal_type;
+                    data.color = "";
+                    data.marks = data.personality || data.story || "";
+                    data.location = data.contact || "";
+                    data.reward = "no";
+                    data.source = "adoption";
+                    allResults.push(data);
+                });
+
+                performSearch(); // Aplicar filtros
+            } catch (error) {
+                console.error("Error al cargar datos:", error);
+                container.innerHTML = `<div class="text-center py-12 text-red-600">Error al cargar los casos.</div>`;
+            }
+        }
+
+        // Setup form submission
+        function setupFormSubmission() {
+            const form = document.getElementById('advanced-search-form');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                performSearch();
+            });
+        }
+
+        // ✅ Perform search with SERVER-SIDE filtering using Supabase
+        async function performSearch() {
+            const container = document.getElementById('search-results');
+            container.innerHTML = '<div class="loading-message">Buscando...</div>';
+
+            const formData = new FormData(document.getElementById('advanced-search-form'));
+            const filters = Object.fromEntries(formData.entries());
+
+            try {
+                let reportsQuery = supabaseClient.from('reports').select('*');
+                let adoptionsQuery = supabaseClient.from('adoptions').select('*');
+
+                // Server-side category filter
+                if (filters.category && filters.category !== 'all') {
+                    if (filters.category === 'lost') {
+                        reportsQuery = reportsQuery.eq('report_type', 'lost');
+                        adoptionsQuery = null; // Skip adoptions
+                    } else if (filters.category === 'found') {
+                        reportsQuery = reportsQuery.eq('report_type', 'found');
+                        adoptionsQuery = null;
+                    } else if (filters.category === 'adoption') {
+                        reportsQuery = null; // Skip reports
+                    }
+                }
+
+                // Server-side animal type filter
+                if (filters['animal-type'] && filters['animal-type'] !== 'all') {
+                    if (reportsQuery) reportsQuery = reportsQuery.eq('animal_type', filters['animal-type']);
+                    if (adoptionsQuery) adoptionsQuery = adoptionsQuery.eq('animal_type', filters['animal-type']);
+                }
+
+                // Server-side keyword filter with .ilike()
+                if (filters.keywords) {
+                    const keyword = `%${filters.keywords}%`;
+                    if (reportsQuery) {
+                        reportsQuery = reportsQuery.or(`animal_name.ilike.${keyword},breed.ilike.${keyword},marks.ilike.${keyword},location.ilike.${keyword}`);
+                    }
+                    if (adoptionsQuery) {
+                        adoptionsQuery = adoptionsQuery.or(`name.ilike.${keyword},breed.ilike.${keyword},story.ilike.${keyword},personality.ilike.${keyword}`);
+                    }
+                }
+
+                // Server-side location filter with .ilike()
+                if (filters.location) {
+                    if (reportsQuery) reportsQuery = reportsQuery.ilike('location', `%${filters.location}%`);
+                    // Adoptions don't have location field, skip
+                }
+
+                // Date range filter (server-side)
+                if (filters['date-range'] && filters['date-range'] !== 'all') {
+                    const now = new Date();
+                    let minDate;
+                    switch (filters['date-range']) {
+                        case 'today':
+                            minDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                            break;
+                        case 'week':
+                            minDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            break;
+                        case 'month':
+                            minDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                            break;
+                    }
+                    if (minDate) {
+                        const minDateStr = minDate.toISOString();
+                        if (reportsQuery) reportsQuery = reportsQuery.gte('created_at', minDateStr);
+                        if (adoptionsQuery) adoptionsQuery = adoptionsQuery.gte('created_at', minDateStr);
+                    }
+                }
+
+                // Size filter (server-side)
+                const sizeFilters = Array.from(document.querySelectorAll('input[name="size"]:checked')).map(cb => cb.value);
+                if (sizeFilters.length > 0) {
+                    if (reportsQuery) reportsQuery = reportsQuery.in('size', sizeFilters);
+                    if (adoptionsQuery) adoptionsQuery = adoptionsQuery.in('size', sizeFilters);
+                }
+
+                // Age filter (server-side)
+                const ageFilters = Array.from(document.querySelectorAll('input[name="age"]:checked')).map(cb => cb.value);
+                if (ageFilters.length > 0) {
+                    if (reportsQuery) reportsQuery = reportsQuery.in('age', ageFilters);
+                    if (adoptionsQuery) adoptionsQuery = adoptionsQuery.in('age', ageFilters);
+                }
+
+                // Reward filter
+                if (document.querySelector('input[name="reward"]:checked')) {
+                    if (reportsQuery) reportsQuery = reportsQuery.eq('reward', 'yes');
+                }
+
+                // Vaccinated filter
+                if (document.querySelector('input[name="vaccinated"]:checked')) {
+                    if (adoptionsQuery) adoptionsQuery = adoptionsQuery.eq('vaccinated', 'yes');
+                }
+
+                // Sterilized filter
+                if (document.querySelector('input[name="sterilized"]:checked')) {
+                    if (adoptionsQuery) adoptionsQuery = adoptionsQuery.eq('sterilized', 'yes');
+                }
+
+                // Order and execute queries
+                const results = await Promise.all([
+                    reportsQuery ? reportsQuery.order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
+                    adoptionsQuery ? adoptionsQuery.order('created_at', { ascending: false }) : Promise.resolve({ data: [] })
+                ]);
+
+                const [reportsResult, adoptionsResult] = results;
+                if (reportsResult.error) throw reportsResult.error;
+                if (adoptionsResult.error) throw adoptionsResult.error;
+
+                // Process and combine results
+                filteredResults = [];
+
+                (reportsResult.data || []).forEach(data => {
+                    data.date = data.created_at ? data.created_at.split('T')[0] : new Date().toISOString().split('T')[0];
+                    data.reportType = data.report_type;
+                    data.animalName = data.animal_name;
+                    data.animalType = data.animal_type;
+                    data.contactName = data.contact_name;
+                    data.source = "report";
+                    filteredResults.push(data);
+                });
+
+                (adoptionsResult.data || []).forEach(data => {
+                    data.date = data.created_at ? data.created_at.split('T')[0] : new Date().toISOString().split('T')[0];
+                    data.reportType = "adoption";
+                    data.animalName = data.name;
+                    data.animalType = data.animal_type;
+                    data.source = "adoption";
+                    filteredResults.push(data);
+                });
+
+                // Sort and display
+                sortResults(currentSort);
+                updateActiveFilters(filters);
+                displayResults();
+                updatePagination();
+
+            } catch (error) {
+                console.error("Error en búsqueda:", error);
+                container.innerHTML = `<div class="text-center py-12 text-red-600">Error al buscar: ${error.message}</div>`;
+            }
+        }
+
+        // Sort results
+        function sortResults(sortBy) {
+            currentSort = sortBy;
+            filteredResults.sort((a, b) => {
+                switch (sortBy) {
+                    case 'date':
+                        return new Date(b.date) - new Date(a.date);
+                    case 'name':
+                        return (a.animalName || '').localeCompare(b.animalName || '');
+                    case 'type':
+                        return (a.animalType || '').localeCompare(b.animalType || '');
+                    default:
+                        return 0;
+                }
+            });
+        }
+
+        // Update active filters display
+        function updateActiveFilters(filters) {
+            const container = document.getElementById('filter-tags');
+            const activeFilters = [];
+
+            // Add keyword filter
+            if (filters.keywords) {
+                activeFilters.push({
+                    type: 'keywords',
+                    label: `🔍 ${filters.keywords}`,
+                    value: filters.keywords
+                });
+            }
+
+            // Add category filter
+            if (filters.category && filters.category !== 'all') {
+                const categoryNames = {
+                    lost: 'Perdidos',
+                    found: 'Encontrados',
+                    adoption: 'Adopción'
+                };
+                activeFilters.push({
+                    type: 'category',
+                    label: `📂 ${categoryNames[filters.category]}`,
+                    value: filters.category
+                });
+            }
+
+            // Add animal type filter
+            if (filters['animal-type'] && filters['animal-type'] !== 'all') {
+                const animalNames = {
+                    dog: 'Perros',
+                    cat: 'Gatos',
+                    bird: 'Aves',
+                    rabbit: 'Conejos',
+                    other: 'Otros'
+                };
+                activeFilters.push({
+                    type: 'animal-type',
+                    label: `🐾 ${animalNames[filters['animal-type']]}`,
+                    value: filters['animal-type']
+                });
+            }
+
+            // Add location filter
+            if (filters.location) {
+                activeFilters.push({
+                    type: 'location',
+                    label: `📍 ${filters.location}`,
+                    value: filters.location
+                });
+            }
+
+            // Add date filter
+            if (filters['date-range'] && filters['date-range'] !== 'all') {
+                const dateNames = {
+                    today: 'Hoy',
+                    week: 'Esta semana',
+                    month: 'Este mes'
+                };
+                activeFilters.push({
+                    type: 'date-range',
+                    label: `📅 ${dateNames[filters['date-range']]}`,
+                    value: filters['date-range']
+                });
+            }
+
+            // Add size filters
+            const sizeFilters = Array.from(document.querySelectorAll('input[name="size"]:checked'));
+            sizeFilters.forEach(cb => {
+                const sizeNames = {
+                    small: 'Pequeño',
+                    medium: 'Mediano',
+                    large: 'Grande',
+                    xlarge: 'Muy grande'
+                };
+                activeFilters.push({
+                    type: 'size',
+                    label: `📏 ${sizeNames[cb.value]}`,
+                    value: cb.value
+                });
+            });
+
+            // Add age filters
+            const ageFilters = Array.from(document.querySelectorAll('input[name="age"]:checked'));
+            ageFilters.forEach(cb => {
+                const ageNames = {
+                    puppy: 'Cachorro',
+                    young: 'Joven',
+                    adult: 'Adulto',
+                    senior: 'Senior'
+                };
+                activeFilters.push({
+                    type: 'age',
+                    label: `🎂 ${ageNames[cb.value]}`,
+                    value: cb.value
+                });
+            });
+
+            // Add reward filter
+            if (document.querySelector('input[name="reward"]:checked')) {
+                activeFilters.push({
+                    type: 'reward',
+                    label: `💰 Con recompensa`,
+                    value: 'reward'
+                });
+            }
+
+            // Add vaccinated filter
+            if (document.querySelector('input[name="vaccinated"]:checked')) {
+                activeFilters.push({
+                    type: 'vaccinated',
+                    label: `💉 Vacunado`,
+                    value: 'vaccinated'
+                });
+            }
+
+            // Add sterilized filter
+            if (document.querySelector('input[name="sterilized"]:checked')) {
+                activeFilters.push({
+                    type: 'sterilized',
+                    label: `✂️ Esterilizado`,
+                    value: 'sterilized'
+                });
+            }
+
+            // Render active filters
+            container.innerHTML = activeFilters.map(filter => `
+<span class="filter-tag">
+${filter.label}
+<button type="button" class="remove-filter" onclick="removeFilter('${filter.type}', '${filter.value}')">×</button>
+</span>
+`).join('');
+        }
+
+        // Remove filter
+        function removeFilter(type, value) {
+            if (type === 'keywords') {
+                document.querySelector('input[name="keywords"]').value = '';
+            } else if (type === 'category') {
+                document.querySelector('select[name="category"]').value = 'all';
+            } else if (type === 'animal-type') {
+                document.querySelector('select[name="animal-type"]').value = 'all';
+            } else if (type === 'location') {
+                document.querySelector('input[name="location"]').value = '';
+            } else if (type === 'date-range') {
+                document.querySelector('select[name="date-range"]').value = 'all';
+            } else if (type === 'size') {
+                document.querySelector(`input[name="size"][value="${value}"]`).checked = false;
+            } else if (type === 'age') {
+                document.querySelector(`input[name="age"][value="${value}"]`).checked = false;
+            } else if (type === 'reward') {
+                document.querySelector('input[name="reward"]').checked = false;
+            } else if (type === 'vaccinated') {
+                document.querySelector('input[name="vaccinated"]').checked = false;
+            } else if (type === 'sterilized') {
+                document.querySelector('input[name="sterilized"]').checked = false;
+            }
+            performSearch();
+        }
+
+        // Display search results
+        function displayResults() {
+            const container = document.getElementById('search-results');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageResults = filteredResults.slice(startIndex, endIndex);
+
+            // Update stats
+            document.getElementById('search-stats').textContent =
+                `Mostrando ${startIndex + 1}-${Math.min(endIndex, filteredResults.length)} de ${filteredResults.length} resultados`;
+
+            if (pageResults.length === 0) {
+                container.innerHTML = `
+<div class="text-center py-12">
+<div class="text-6xl mb-4">🔍</div>
+<h3 class="text-xl font-semibold mb-2">No se encontraron resultados</h3>
+<p class="text-gray-600 mb-4">Intenta ajustar tus filtros de búsqueda</p>
+<button class="btn-primary" onclick="clearFilters()">Limpiar filtros</button>
+</div>
+`;
+                return;
+            }
+
+            container.innerHTML = pageResults.map(item => {
+                let statusClass, statusText;
+                if (item.reportType === 'lost') {
+                    statusClass = 'status-lost';
+                    statusText = 'Perdido';
+                } else if (item.reportType === 'found') {
+                    statusClass = 'status-found';
+                    statusText = 'Encontrado';
+                } else { // adoption
+                    statusClass = 'status-adoption';
+                    statusText = 'Adopción';
+                }
+
+                const firstPhoto = (item.photos && item.photos[0]) ? item.photos[0] : '';
+
+                let content = `
+<div class="search-result">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-lg font-semibold">${item.animalName || 'Sin nombre'}</h3>
+<span class="status-badge ${statusClass}">${statusText}</span>
+</div>
+<div class="flex gap-4">
+${firstPhoto ? `<img src="${firstPhoto}" alt="${item.animalName}" class="w-16 h-16 object-cover rounded-lg flex-shrink-0">` :
+                        '<div class="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">📷</div>'}
+<div class="flex-1">
+<p class="text-gray-600 text-sm mb-1">
+${item.breed ? item.breed + ' - ' : ''}
+${item.age ? item.age + ' - ' : ''}
+${item.size || ''}
+</p>
+<p class="text-gray-700 mb-2">${item.color || ''}${item.marks ? ' - ' + item.marks : ''}</p>
+<div class="flex justify-between items-center text-sm text-gray-500">
+<span>📍 ${item.location || 'Sin ubicación'}</span>
+<span>${formatDate(item.date)}</span>
+</div>
+${item.reward === 'yes' && item.rewardAmount ?
+                        `<span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded mt-1 inline-block">Recompensa: ${item.rewardAmount}</span>` : ''}
+${item.vaccinated === 'yes' ?
+                        `<span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded mt-1 inline-block">Vacunado</span>` : ''}
+${item.sterilized === 'yes' ?
+                        `<span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded mt-1 inline-block">Esterilizado</span>` : ''}
+</div>
+</div>
+</div>
+`;
+                return content;
+            }).join('');
+
+            // Animate results
+            anime({
+                targets: '.search-result',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuad'
+            });
+        }
+
+        // Update pagination
+        function updatePagination() {
+            const container = document.getElementById('pagination');
+            const totalPages = Math.ceil(filteredResults.length / itemsPerPage);
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            let paginationHTML = '';
+            // Previous button
+            if (currentPage > 1) {
+                paginationHTML += `<button class="btn-secondary text-sm" onclick="changePage(${currentPage - 1})">← Anterior</button>`;
+            }
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<button class="btn-primary text-sm" disabled>${i}</button>`;
+                } else if (Math.abs(i - currentPage) <= 2 || i === 1 || i === totalPages) {
+                    paginationHTML += `<button class="btn-secondary text-sm" onclick="changePage(${i})">${i}</button>`;
+                } else if (Math.abs(i - currentPage) === 3) {
+                    paginationHTML += `<span class="text-gray-500">...</span>`;
+                }
+            }
+            // Next button
+            if (currentPage < totalPages) {
+                paginationHTML += `<button class="btn-secondary text-sm" onclick="changePage(${currentPage + 1})">Siguiente →</button>`;
+            }
+            container.innerHTML = paginationHTML;
+        }
+
+        // Change page
+        function changePage(page) {
+            currentPage = page;
+            displayResults();
+            updatePagination();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toggle advanced filters
+        function toggleAdvancedFilters() {
+            const section = document.getElementById('advanced-filters');
+            section.classList.toggle('hidden');
+            if (!section.classList.contains('hidden')) {
+                anime({
+                    targets: '#advanced-filters',
+                    opacity: [0, 1],
+                    translateY: [-20, 0],
+                    duration: 300,
+                    easing: 'easeOutQuad'
+                });
+            }
+        }
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('advanced-search-form').reset();
+            document.querySelectorAll('input[name="size"]:checked').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[name="age"]:checked').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[name="reward"]:checked').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[name="vaccinated"]:checked').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[name="sterilized"]:checked').forEach(cb => cb.checked = false);
+            document.getElementById('active-filters').innerHTML = '';
+            performSearch();
+        }
+
+        // Setup sort menu
+        function setupSortMenu() {
+            const sortButton = document.querySelector('.sort-dropdown button');
+            const sortMenu = document.getElementById('sort-menu');
+            sortButton.addEventListener('click', toggleSortMenu);
+            // Close menu when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.sort-dropdown')) {
+                    sortMenu.classList.remove('active');
+                }
+            });
+            // Sort options
+            sortMenu.addEventListener('click', function (e) {
+                if (e.target.classList.contains('sort-option')) {
+                    const sortBy = e.target.dataset.sort;
+                    // Update active sort
+                    sortMenu.querySelectorAll('.sort-option').forEach(opt => opt.classList.remove('active'));
+                    e.target.classList.add('active');
+                    // Sort and display
+                    sortResults(sortBy);
+                    currentPage = 1;
+                    displayResults();
+                    updatePagination();
+                    // Close menu
+                    sortMenu.classList.remove('active');
+                }
+            });
+        }
+
+        // Toggle sort menu
+        function toggleSortMenu() {
+            document.getElementById('sort-menu').classList.toggle('active');
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return 'Sin fecha';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays === 1) return 'Hoy';
+            if (diffDays === 2) return 'Ayer';
+            if (diffDays <= 7) return `Hace ${diffDays - 1} días`;
+            return date.toLocaleDateString('es-ES');
+        }
+
+        // Setup scroll animations
+        function setupScrollAnimations() {
+            const revealElements = document.querySelectorAll('.reveal-element');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [20, 0],
+                            duration: 600,
+                            easing: 'easeOutQuad'
+                        });
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            revealElements.forEach(element => {
+                element.style.opacity = '0';
+                revealObserver.observe(element);
+            });
+        }
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+
+</html>

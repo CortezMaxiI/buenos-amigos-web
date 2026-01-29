@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recursos e Información - Buenos Amigos</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-green: #461f8d60;
+            --primary-blue: #B8D4E3;
+            --primary-coral: #FFB5B5;
+            --gray-light: #F8F9FA;
+            --gray-medium: #6C757D;
+            --gray-dark: #343A40;
+            --success: #ab1748b4;
+            --warning: #FFF3CD;
+            --error: #F8D7DA;
+            --info: #ab1748b4;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-light);
+            color: var(--gray-dark);
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(119, 83, 185, 0.144) 0%, rgba(184, 212, 227, 0.1) 100%);
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #E9ECEF;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--primary-green);
+            color: white;
+        }
+        
+        .nav-link {
+            color: var(--gray-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-green);
+        }
+        
+        .tab-button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: 1px solid #E9ECEF;
+            background: white;
+            color: var(--gray-medium);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tab-button.active {
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            border-color: var(--primary-green);
+        }
+        
+        .tab-button:hover {
+            border-color: var(--primary-green);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .faq-item {
+            border-bottom: 1px solid #E9ECEF;
+            padding: 20px 0;
+        }
+        
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        
+        .faq-question {
+            cursor: pointer;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--gray-dark);
+        }
+        
+        .faq-question:hover {
+            color: var(--primary-green);
+        }
+        
+        .faq-answer {
+            margin-top: 12px;
+            color: var(--gray-medium);
+            line-height: 1.6;
+            display: none;
+        }
+        
+        .faq-answer.active {
+            display: block;
+        }
+        
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-icon.rotated {
+            transform: rotate(180deg);
+        }
+        
+        .guide-step {
+            display: flex;
+            margin-bottom: 24px;
+        }
+        
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary-green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+            margin-right: 16px;
+        }
+        
+        .step-content h4 {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--gray-dark);
+        }
+        
+        .step-content p {
+            color: var(--gray-medium);
+            line-height: 1.6;
+        }
+        
+        .emergency-contact {
+            background-color: var(--error);
+            color: #721C24;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #E74C3C;
+        }
+        
+        .success-tip {
+            background-color: var(--success);
+            color: lab(100% 0.01 -0.01);
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #ca1f49b2;
+        }
+        
+        .info-box {
+            background-color: var(--info);
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #eb2852;
+        }
+        
+        .warning-box {
+            background-color: var(--warning);
+            color: #856404;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #F39C12;
+        }
+        
+        .organization-card {
+            border-left: 4px solid var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl">🐾</span>
+                        <span class="ml-2 text-xl font-bold text-gray-800">Buenos Amigos</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Inicio</a>
+                        <a href="report.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Reportar</a>
+                        <a href="adopt.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Adoptar</a>
+                        <a href="shelter.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Hogares</a>
+                        <a href="search.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Buscar</a>
+                        <a href="resources.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-green-600">Recursos</a>
+                    </div>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Inicio</a>
+                <a href="report.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Reportar</a>
+                <a href="adopt.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Adoptar</a>
+                <a href="shelter.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Hogares</a>
+                <a href="search.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Buscar</a>
+                <a href="resources.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-green-600">Recursos</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Recursos e <span class="text-violet-500">Información</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    Todo lo que necesitas saber sobre adopción responsable, cuidado animal y cómo actuar 
+                    en situaciones de emergencia. Conocimiento es poder para salvar vidas.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabs Navigation -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="tab-button active" onclick="switchTab('adoption-guide')">Guía de Adopción</button>
+                <button class="tab-button" onclick="switchTab('lost-pets')">Mascotas Perdidas</button>
+                <button class="tab-button" onclick="switchTab('care-guide')">Cuidados Básicos</button>
+                <button class="tab-button" onclick="switchTab('organizations')">Organizaciones</button>
+                <button class="tab-button" onclick="switchTab('faq')">Preguntas Frecuentes</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tab Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Adoption Guide Tab -->
+            <div id="adoption-guide" class="tab-content active">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Guía de Adopción Responsable</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Adoptar es un acto de amor, pero también una responsabilidad de por vida. 
+                        Aprende cómo hacerlo correctamente.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6">Antes de Adoptar</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="guide-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Evalúa tu situación</h4>
+                                    <p>Considera tu estilo de vida, espacio disponible, tiempo libre y recursos económicos. Un animal es una responsabilidad de 10-15 años.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Investiga la raza</h4>
+                                    <p>Cada raza tiene características diferentes. Investiga temperamento, necesidades de ejercicio, espacio requerido y problemas de salud comunes.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Prepárate financieramente</h4>
+                                    <p>Calcula costos de comida, veterinario, vacunas, esterilización, juguetes y posibles emergencias médicas.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Prepara tu hogar</h4>
+                                    <p>Asegura tu espacio, compra lo necesario (comida, cuenco, collar, correa, cama) y designa áreas para el animal.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6">Durante la Adopción</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="guide-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Visita al animal</h4>
+                                    <p>Pasa tiempo con el animal antes de decidir. Observa su comportamiento y asegúrate de que haya química entre ustedes.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Pregunta todo</h4>
+                                    <p>Indaga sobre su historia, salud, comportamiento, vacunas, esterilización y cualquier necesidad especial.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number">7</div>
+                                <div class="step-content">
+                                    <h4>Completa el proceso</h4>
+                                    <p>Firma el contrato de adopción, paga las tarifas correspondientes y programa una visita veterinaria.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="success-tip mt-8">
+                            <h4 class="font-semibold mb-2">💡 Consejo Importante</h4>
+                            <p>Los primeros días son cruciales. Ten paciencia, permite que el animal se adapte a su ritmo y establece rutinas consistentes.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box mt-12">
+                    <h4 class="font-semibold mb-2">📊 Datos Importantes</h4>
+                    <p>Según la Fundación Affinity, el 90% de las adopciones son exitosas cuando los adoptantes tienen expectativas realistas y se informan adecuadamente.</p>
+                </div>
+            </div>
+            
+            <!-- Lost Pets Tab -->
+            <div id="lost-pets" class="tab-content">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Qué Hacer si tu Mascota se Pierde</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Actuar rápido y de forma organizada es clave. Sigue estos pasos para maximizar 
+                        las posibilidades de encontrar a tu mascota.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6 text-red-600">Primeros 24 Horas (Críticas)</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #E74C3C;">1</div>
+                                <div class="step-content">
+                                    <h4>Actúa inmediatamente</h4>
+                                    <p>No esperes a que vuelva. Comienza la búsqueda en el momento en que te das cuenta de que falta.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #E74C3C;">2</div>
+                                <div class="step-content">
+                                    <h4>Busca en el área inmediata</h4>
+                                    <p>Recorre tu barrio llamando por su nombre. Lleva su comida favorita y juguetes que reconozca.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #E74C3C;">3</div>
+                                <div class="step-content">
+                                    <h4>Publica en redes sociales</h4>
+                                    <p>Comparte en Facebook, Instagram, grupos locales y plataformas especializadas como Animal Connect.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #E74C3C;">4</div>
+                                <div class="step-content">
+                                    <h4>Contacta refugios y veterinarias</h4>
+                                    <p>Llama a todos los refugios, perreras y clínicas veterinarias de tu zona con información detallada.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="emergency-contact mt-8">
+                            <h4 class="font-semibold mb-2">🚨 Emergencia: ¿Tiene microchip?</h4>
+                            <p>Si tu mascota tiene microchip, contacta inmediatamente el Archivo de Identificación: <strong>912 345 678</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6 text-orange-600">Próximos Días</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #F39C12;">5</div>
+                                <div class="step-content">
+                                    <h4>Coloca carteles</h4>
+                                    <p>Imprime carteles con foto clara, descripción y contacto. Colócalos en parques, tiendas y veterinarias.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #F39C12;">6</div>
+                                <div class="step-content">
+                                    <h4>Amplía la búsqueda</h4>
+                                    <p>Los animales pueden recorrer distancias sorprendentes. Extiende tu búsqueda a pueblos cercanos.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #F39C12;">7</div>
+                                <div class="step-content">
+                                    <h4>Consulta cámaras</h4>
+                                    <p>Pregunta a vecinos y negocios por grabaciones de cámaras de seguridad que puedan mostrar a tu mascota.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="guide-step">
+                                <div class="step-number" style="background-color: #F39C12;">8</div>
+                                <div class="step-content">
+                                    <h4>No desesperes</h4>
+                                    <p>Muchos animales regresan después de varios días o incluso semanas. Mantén la esperanza y sigue buscando.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="warning-box mt-8">
+                            <h4 class="font-semibold mb-2">⚠️ Cuidado con estafas</h4>
+                            <p>Nunca reveles públicamente el monto de la recompensa. Si alguien dice haber encontrado a tu mascota, exige pruebas como fotos recientes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Care Guide Tab -->
+            <div id="care-guide" class="tab-content">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Cuidados Básicos</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Guía esencial para mantener a tu mascota sana y feliz. Desde alimentación hasta 
+                        señales de alerta que debes conocer.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card p-6">
+                        <div class="text-4xl mb-4">🍽️</div>
+                        <h3 class="text-xl font-semibold mb-4">Alimentación</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Proporciona comida de calidad específica para su edad y tamaño</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Establece horarios fijos de comida</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Evita dar comida humana, especialmente chocolate, uvas y cebolla</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Asegura acceso constante a agua fresca</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="text-4xl mb-4">💉</div>
+                        <h3 class="text-xl font-semibold mb-4">Salud Preventiva</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Visitas veterinarias anuales para chequeos</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Mantén las vacunas al día</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Desparasita regularmente</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Esteriliza a los 6-12 meses de edad</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="text-4xl mb-4">🏃</div>
+                        <h3 class="text-xl font-semibold mb-4">Ejercicio</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Paseos diarios de al menos 30 minutos</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Adapta el ejercicio a la raza y edad</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Proporciona juguetes para estimulación mental</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Supervisa el juego en exteriores</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="text-4xl mb-4">🧼</div>
+                        <h3 class="text-xl font-semibold mb-4">Higiene</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Baños mensuales o según necesidad</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Cepillado regular del pelaje</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Limpieza dental semanal</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Corte de uñas cada 2-3 semanas</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="text-4xl mb-4">🚨</div>
+                        <h3 class="text-xl font-semibold mb-4">Señales de Alerta</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-red-500 mr-2">•</span>
+                                <span>Cambios en el apetito o agua</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-500 mr-2">•</span>
+                                <span>Letargo o cambios de comportamiento</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-500 mr-2">•</span>
+                                <span>Dificultad para respirar o caminar</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-500 mr-2">•</span>
+                                <span>Vómitos o diarrea persistentes</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <div class="text-4xl mb-4">❤️</div>
+                        <h3 class="text-xl font-semibold mb-4">Bienestar Emocional</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Pasa tiempo de calidad cada día</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Entrena con refuerzo positivo</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Socializa con otros animales</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">•</span>
+                                <span>Proporciona un espacio seguro y tranquilo</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-box mt-12">
+                    <h4 class="font-semibold mb-2">💰 Costos Estimados Anuales</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div>
+                            <strong>Perro pequeño:</strong> 500-800€<br>
+                            <small>Comida, veterinario, cuidados básicos</small>
+                        </div>
+                        <div>
+                            <strong>Perro mediano/grande:</strong> 800-1200€<br>
+                            <small>Comida, veterinario, cuidados básicos</small>
+                        </div>
+                        <div>
+                            <strong>Gato:</strong> 400-700€<br>
+                            <small>Comida, veterinario, cuidados básicos</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Organizations Tab -->
+            <div id="organizations" class="tab-content">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Organizaciones de Apoyo</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Conoce las organizaciones que trabajan incansablemente por el bienestar animal 
+                        y cómo puedes colaborar con ellas.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                    <div class="card organization-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">🏛️ SENASA</h3>
+                        <p class="text-gray-600 mb-4">
+                            Servicio Nacional de Sanidad y Calidad Agroalimentaria. Regula el registro de animales 
+                            de compañía y el registro de identificación en Argentina.
+                        </p>
+                        <div class="space-y-2 text-sm">
+                            <p><strong>📞 0800-666-8383</strong></p>
+                            <p><strong>🌐 www.senasa.gob.ar</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="card organization-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">🐕 Sociedad Argentina para la Prevención de Crueldad hacia los Animales</h3>
+                        <p class="text-gray-600 mb-4">
+                            Organización histórica en Argentina trabajando por el bienestar animal. 
+                            Ofrece servicios de adopción y educación sobre tenencia responsable.
+                        </p>
+                        <div class="space-y-2 text-sm">
+                            <p><strong>📧 info@sapca.org.ar</strong></p>
+                            <p><strong>🌐 www.sapca.org.ar</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="card organization-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">🚨 Emergencias</h3>
+                        <p class="text-gray-600 mb-4">
+                            En casos de emergencia o rescate de animales en situaciones extremas. 
+                            También para denunciar casos de maltrato animal.
+                        </p>
+                        <div class="space-y-2 text-sm">
+                            <p><strong>📞 Emergencias: 911</strong></p>
+                            <p><strong>📞 Policía: 101</strong></p>
+                            <p><strong>📞 Defensa Civil: 103</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="card organization-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">🏥 Colegio de Veterinarios de Buenos Aires</h3>
+                        <p class="text-gray-600 mb-4">
+                            Organización profesional que regula y apoya a los veterinarios de la provincia. 
+                            Puedes encontrar veterinarios colegiados y obtener información sobre salud animal.
+                        </p>
+                        <div class="space-y-2 text-sm">
+                            <p><strong>📧 info@colvetba.org.ar</strong></p>
+                            <p><strong>🌐 www.colvetba.org.ar</strong></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-8">
+                    <h3 class="text-2xl font-semibold mb-6">Cómo Colaborar</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="text-center">
+                            <div class="text-4xl mb-3">💰</div>
+                            <h4 class="font-semibold mb-2">Donaciones Económicas</h4>
+                            <p class="text-gray-600 text-sm">Aporta con lo que puedas , se va a usar para cubrir gastos veterinarios, comida y mantenimiento.</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-4xl mb-3">🤝</div>
+                            <h4 class="font-semibold mb-2">Voluntariado</h4>
+                            <p class="text-gray-600 text-sm">Dedica tu tiempo para pasear animales, limpiar instalaciones o ayudar en eventos.</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-4xl mb-3">🏠</div>
+                            <h4 class="font-semibold mb-2">Hogar de Acogida</h4>
+                            <p class="text-gray-600 text-sm">Ofrece tu hogar temporal para animales que necesitan recuperación o esperan adopción.</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-4xl mb-3">📢</div>
+                            <h4 class="font-semibold mb-2">Difusión</h4>
+                            <p class="text-gray-600 text-sm">Comparte casos de animales perdidos y en adopción en tus redes sociales.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FAQ Tab -->
+            <div id="faq" class="tab-content">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Preguntas Frecuentes</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Resuelve tus dudas sobre adopción, cuidado animal y uso de nuestra plataforma.
+                    </p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Cuánto tiempo tarda un animal en adaptarse a su nuevo hogar?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>El periodo de adaptación varía según el animal y sus experiencias previas. Generalmente, los cachorros se adaptan en 2-3 días, mientras que los adultos pueden tardar 2-4 semanas. Ten paciencia, establece rutinas consistentes y proporciona un espacio seguro donde pueda retirarse si se siente abrumado.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Qué debo hacer si encuentro un animal perdido?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Primero, verifica si lleva placa de identificación o microchip. Llévalo a una veterinaria para escanear el chip. Publica en Buenos Amigos y redes sociales como Instagram o Facebook con foto y ubicación. Contacta a refugios locales. Si parece bien cuidado, puede vivir cerca y haberse escapado recientemente. Ten paciencia y sigue los protocolos establecidos.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Es obligatorio esterilizar a mi mascota?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>La esterilización no es obligatoria en todas las regiones, pero altamente recomendable. Previene camadas no deseadas, reduce el riesgo de ciertos cánceres y comportamientos problemáticos. La Ley de Bienestar Animal de 2023 establece obligaciones en algunos casos. Consulta con tu veterinario sobre el mejor momento para la cirugía.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Cómo sé si un refugio es legítimo?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Los refugios legítimos están registrados como asociaciones sin ánimo de lucro, tienen instalaciones visitables, proporcionan documentación veterinaria de los animales y no operan con fines lucrativos. Pregunta por referencias, visita sus instalaciones y verifica su registro oficial. En Animal Connect, verificamos la identidad de los refugios registrados.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Existe un contrato de adopción?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Este espacio nace para unir personas que quieren ayudar a animales que necesitan una segunda oportunidad.
+Conectamos voluntarios, hogares solidarios y refugios para facilitar rescates, tránsitos y adopciones responsables.
+Cuando el animal pertenece a un refugio, cada institución define su propio proceso.
+En los casos entre particulares, el contacto y los acuerdos se realizan de manera directa.
+Nuestra misión es acompañar y facilitar estos encuentros, siempre poniendo el bienestar animal en primer lugar.<p>
+                        </div>
+                               
+    
+                               
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Puedo adoptar si vivo en alquiler?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Sí, pero necesitas verificar que tu contrato de alquiler permite mascotas. Solo el 15% de las viviendas en alquiler en Argentina aceptan animales explícitamente. Además, aunque no está directamente vinculado al mercado inmobiliario, se sabe que aproximadamente 80 % de los hogares argentinos tienen al menos una mascota, lo que genera una alta demanda de opciones de vivienda que acepten animales.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            <span>¿Cómo funciona el sistema de recompensas?</span>
+                            <span class="faq-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Las recompensas son voluntarias y motivan a personas a buscar mascotas perdidas. Nunca reveles públicamente el monto. Si alguien dice haber encontrado a tu mascota, exige pruebas como fotos recientes o videollamada. Para el encuentro, elige lugares públicos y seguros como una comisaría. Ten cuidado con posibles estafas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <span class="text-2xl">🐾</span>
+                    <span class="ml-2 text-xl font-bold">Buenos Amigos</span>
+                </div>
+                <p class="text-gray-400 mb-4">Conectando corazones y huellas a lo largo y ancho del pais</p>
+                <p class="text-sm text-gray-500">
+                    © 2024 Buenos Amigos. Todos los derechos reservados. 
+                    Juntos hacemos la diferencia.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="main.js"></script>
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            setupScrollAnimations();
+        });
+        
+        // Switch tabs
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Animate tab content
+            anime({
+                targets: `#${tabId}`,
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 400,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        // Toggle FAQ
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('.faq-icon');
+            
+            if (answer.classList.contains('active')) {
+                answer.classList.remove('active');
+                icon.classList.remove('rotated');
+            } else {
+                // Close all other FAQs
+                document.querySelectorAll('.faq-answer.active').forEach(activeAnswer => {
+                    activeAnswer.classList.remove('active');
+                });
+                document.querySelectorAll('.faq-icon.rotated').forEach(activeIcon => {
+                    activeIcon.classList.remove('rotated');
+                });
+                
+                // Open clicked FAQ
+                answer.classList.add('active');
+                icon.classList.add('rotated');
+                
+                // Animate answer
+                anime({
+                    targets: answer,
+                    opacity: [0, 1],
+                    maxHeight: [0, '200px'],
+                    duration: 300,
+                    easing: 'easeOutQuad'
+                });
+            }
+        }
+        
+        // Setup scroll animations
+        function setupScrollAnimations() {
+            const revealElements = document.querySelectorAll('.reveal-element');
+            
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [20, 0],
+                            duration: 600,
+                            easing: 'easeOutQuad'
+                        });
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            revealElements.forEach(element => {
+                element.style.opacity = '0';
+                revealObserver.observe(element);
+            });
+        }
+        
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

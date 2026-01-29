@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buenos Amigos - Conectando Corazones y Huellas</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-green: #c0095541;
+            --primary-blue: #B8D4E3;
+            --primary-coral: #FFB5B5;
+            --gray-light: #F8F9FA;
+            --gray-medium: #6C757D;
+            --gray-dark: #343A40;
+            --success: #d4d9edd2;
+            --warning: #FFF3CD;
+            --error: #F8D7DA;
+            --info: #D1ECF1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-light);
+            color: var(--gray-dark);
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(213, 168, 190, 0.247) 0%, rgba(184, 212, 227, 0.1) 100%);
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E9ECEF;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #E9ECEF;
+            background: white;
+            color: var(--gray-medium);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-green);
+            color: var(--gray-dark);
+            border-color: var(--primary-green);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-green);
+        }
+
+        #map {
+            height: 500px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link {
+            color: var(--gray-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-green);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .case-item {
+            padding: 16px;
+            border-bottom: 1px solid #E9ECEF;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .case-item:hover {
+            background-color: var(--gray-light);
+        }
+
+        .case-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-lost {
+            background-color: var(--error);
+            color: #721C24;
+        }
+
+        .status-found {
+            background-color: var(--success);
+            color: #155724;
+        }
+
+        .status-active {
+            background-color: var(--info);
+            color: #0C5460;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+        }
+
+        .leaflet-popup-content {
+            margin: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-medium);
+        }
+
+        .map-info-banner {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin: 12px auto;
+            z-index: 1000;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl">🐾</span>
+                        <span class="ml-2 text-xl font-bold text-gray-800">Buenos Amigos</span>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html"
+                            class="nav-link px-3 py-2 rounded-md text-sm font-medium text-green-600">Inicio</a>
+                        <a href="report.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Reportar</a>
+                        <a href="adopt.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Adoptar</a>
+                        <a href="shelter.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Hogares</a>
+                        <a href="search.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Buscar</a>
+                        <a href="resources.html" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Recursos</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Inicio</a>
+                <a href="report.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Reportar</a>
+                <a href="adopt.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Adoptar</a>
+                <a href="shelter.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Hogares</a>
+                <a href="search.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Buscar</a>
+                <a href="resources.html" class="nav-link block px-3 py-2 rounded-md text-base font-medium">Recursos</a>
+            </div>
+        </div>
+    </nav>
+    <!-- Hero Section -->
+    <section class="hero-bg py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-grey-600 mb-6">
+                    Conectando <span class="text-red-600">Corazones</span> y <span class="text--600">Huellas</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    La plataforma de Argentina para encontrar mascotas perdidas, adoptar animales
+                    y ofrecer hogares de acogida. Juntos construimos una comunidad más solidaria.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="report.html" class="btn-primary inline-block">Reportar Animal Perdido</a>
+                    <a href="adopt.html" class="btn-secondary inline-block">Ver Animales en Adopción</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Stats Section -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="reveal-element">
+                    <div class="stats-number" id="animals-helped">0</div>
+                    <p class="text-gray-600 font-medium">Animales Ayudados</p>
+                </div>
+                <div class="reveal-element">
+                    <div class="stats-number" id="families-reunited">0</div>
+                    <p class="text-gray-600 font-medium">Familias Reunidas</p>
+                </div>
+                <div class="reveal-element">
+                    <div class="stats-number" id="adoptions-success">0</div>
+                    <p class="text-gray-600 font-medium">Adopciones Exitosas</p>
+                </div>
+                <div class="reveal-element">
+                    <div class="stats-number" id="volunteers-active">0</div>
+                    <p class="text-gray-600 font-medium">Voluntarios Activos</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Main Map Section -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Mapa de Casos Activos</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Explora los casos activos en tu área. Los puntos rojos indican animales perdidos,
+                    verdes encontrados.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="card p-6 sticky top-24">
+                        <h3 class="text-lg font-semibold mb-4">Filtros</h3>
+                        <div class="mb-6">
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Categorías</h4>
+                            <div class="space-y-2">
+                                <button class="filter-btn active w-full text-left" data-filter="all">
+                                    Todos los casos
+                                </button>
+                                <button class="filter-btn w-full text-left" data-filter="lost">
+                                    🔴 Animales perdidos
+                                </button>
+                                <button class="filter-btn w-full text-left" data-filter="found">
+                                    🟢 Encontrados
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Últimos casos</h4>
+                            <div id="recent-cases" class="max-h-96 overflow-y-auto">
+                                <div class="loading-message">Cargando...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Map -->
+                <div class="lg:col-span-3">
+                    <div id="map"></div>
+                    <div class="map-info-banner text-center">
+                        📍 Los marcadores se muestran solo si la dirección fue geolocalizada correctamente.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- How It Works Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">¿Cómo Funciona?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Nuestra plataforma conecta a las personas de manera simple y efectiva para ayudar a los animales.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card p-8 text-center reveal-element">
+                    <div class="text-4xl mb-4">📍</div>
+                    <h3 class="text-xl font-semibold mb-4">Reporta o Busca</h3>
+                    <p class="text-gray-600">
+                        Publica información sobre animales perdidos o en adopción.
+                        Explora casos existentes en tu área.
+                    </p>
+                </div>
+                <div class="card p-8 text-center reveal-element">
+                    <div class="text-4xl mb-4">🔗</div>
+                    <h3 class="text-xl font-semibold mb-4">Conecta</h3>
+                    <p class="text-gray-600">
+                        El sistema conecta automáticamente a personas con coincidencias relevantes.
+                        Recibe notificaciones de posibles avistamientos.
+                    </p>
+                </div>
+                <div class="card p-8 text-center reveal-element">
+                    <div class="text-4xl mb-4">❤️</div>
+                    <h3 class="text-xl font-semibold mb-4">Reúne o Adopta</h3>
+                    <p class="text-gray-600">
+                        Coordina el reencuentro de mascotas perdidas o finaliza procesos de adopción responsable.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Success Stories & Footer (sin cambios) -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Historias de Éxito</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Conoce algunas de las historias más conmovedoras de reencuentros y adopciones exitosas.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card overflow-hidden reveal-element">
+                    <img src="https://kimi-web-img.moonshot.cn/img/d34ad2g4hirisc.cloudfront.net/751fe994df584e433e4a5e8f0eb40570e5c4f01a.jpg"
+                        alt="Max reunido con su familia" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold mb-2">Max volvió a casa después de 3 meses</h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            "Nunca perdimos la esperanza. Gracias a la plataforma, un vecino de la zona reconoció a Max
+                            y nos contactó. Estamos infinitamente agradecidos."
+                        </p>
+                        <p class="text-xs text-gray-500">- Familia Rodríguez</p>
+                    </div>
+                </div>
+                <div class="card overflow-hidden reveal-element">
+                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/63de91637095beefb410e4c5b4e9d4c20affe9fb.jpg"
+                        alt="Luna adoptada" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold mb-2">Luna encontró su hogar forever</h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            "Luna estaba muy asustada cuando la rescatamos. Ahora es la alegría de nuestra familia
+                            y la mejor amiga de nuestros hijos."
+                        </p>
+                        <p class="text-xs text-gray-500">- Familia González</p>
+                    </div>
+                </div>
+                <div class="card overflow-hidden reveal-element">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.shutterstock.com/5403006521fd1da34018b53356fdc319a7001458.jpg"
+                        alt="Voluntarios rescatando" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold mb-2">Comunidad se une para rescatar gatitos</h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            "Una colonia de gatos necesitaba ayuda urgente. Varios voluntarios nos organizamos
+                            y logramos encontrar hogares para todos."
+                        </p>
+                        <p class="text-xs text-gray-500">- Grupo de Voluntarios</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-16 bg-gradient-to-r from-green-50 to-blue-50">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">¿Listo para Hacer la Diferencia?</h2>
+            <p class="text-xl text-gray-600 mb-8">
+                Cada minuto cuenta cuando un animal está perdido. Cada adopción salva una vida.
+                Únete a nuestra comunidad y sé parte del cambio.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="shelter.html" class="btn-primary inline-block">Ofrecer Hogar Temporal</a>
+                <a href="resources.html" class="btn-secondary inline-block">Aprender Más</a>
+            </div>
+        </div>
+    </section>
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <span class="text-2xl">🐾</span>
+                    <span class="ml-2 text-xl font-bold">Buenos Amigos</span>
+                </div>
+                <p class="text-gray-400 mb-4">Conectando corazones y huellas en Buenos Aires</p>
+                <p class="text-sm text-gray-500">
+                    © 2024 Buenos Amigos. Todos los derechos reservados.
+                    Juntos hacemos la diferencia.
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // ✅ SUPABASE CONFIGURATION - ¡REEMPLAZA CON TUS DATOS!
+        const SUPABASE_URL = 'https://vmydonklskxeodgvuqvj.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZteWRvbmtsc2t4ZW9kZ3Z1cXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2NDI2OTcsImV4cCI6MjA4NTIxODY5N30.vhpknrBFzMmRhzZeMsfbJM6QjQgzYz1Kh8rDQel0GSI';
+
+        // Inicializar Supabase
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Inicializar mapa
+        const map = L.map('map').setView([-34.6037, -58.3816], 11); // Centro en Buenos Aires
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        // Variables globales
+        let markers = [];
+        let allReports = [];
+        // Cargar reportes al iniciar
+        document.addEventListener('DOMContentLoaded', function () {
+            loadReportsFromSupabase();
+            setupScrollAnimations();
+        });
+        // ✅ Cargar reportes desde Supabase y mostrar en mapa
+        async function loadReportsFromSupabase() {
+            const recentCasesContainer = document.getElementById('recent-cases');
+            recentCasesContainer.innerHTML = '<div class="loading-message">Cargando casos...</div>';
+
+            try {
+                const { data: reports, error } = await supabaseClient
+                    .from('reports')
+                    .select('*')
+                    .in('status', ['pending', 'active', 'found'])
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                allReports = [];
+                markers.forEach(marker => map.removeLayer(marker));
+                markers = [];
+
+                reports.forEach(data => {
+                    // Mapear snake_case a camelCase
+                    data.animalName = data.animal_name;
+                    data.animalType = data.animal_type;
+                    data.reportType = data.report_type;
+                    data.date = data.created_at ? data.created_at.split('T')[0] : new Date().toISOString().split('T')[0];
+                    allReports.push(data);
+
+                    // ✅ Mostrar marcador SOLO si tiene coordenadas
+                    if (data.coordinates && data.coordinates.lat && data.coordinates.lng) {
+                        addMarkerToMap(data);
+                    }
+                });
+
+                updateRecentCases();
+            } catch (error) {
+                console.error("Error al cargar reportes: ", error);
+                recentCasesContainer.innerHTML = `<div class="text-center py-4 text-red-600">Error al cargar los casos.</div>`;
+            }
+        }
+        // ✅ Agregar marcador al mapa
+        function addMarkerToMap(report) {
+            let iconColor = 'red';
+            if (report.reportType === 'found') iconColor = 'green';
+            // Crear ícono personalizado
+            const icon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: ${iconColor}; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+            // Primera foto (si existe)
+            const firstPhoto = report.photos && report.photos[0] ? `<img src="${report.photos[0]}" style="width:80px;height:60px;object-fit:cover;border-radius:4px;margin:4px 0;">` : '';
+            // Crear popup con info básica
+            const popupContent = `
+<strong>${report.animalName || 'Sin nombre'}</strong><br>
+<span class="text-sm">${report.location || ''}</span><br>
+${firstPhoto}
+<span class="text-xs">${report.color || ''}${report.marks ? ' - ' + report.marks : ''}</span><br>
+<a href="search.html" class="text-blue-600 text-sm mt-1 inline-block">Ver detalles</a>
+`;
+            const marker = L.marker([report.coordinates.lat, report.coordinates.lng], { icon: icon })
+                .bindPopup(popupContent)
+                .addTo(map);
+            markers.push(marker);
+        }
+        // Actualizar lista de casos recientes
+        function updateRecentCases() {
+            const container = document.getElementById('recent-cases');
+            if (allReports.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No hay casos recientes.</p>';
+                return;
+            }
+            // Ordenar por fecha (más recientes primero)
+            const sortedReports = [...allReports].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const recent = sortedReports.slice(0, 5);
+            container.innerHTML = recent.map(report => {
+                const statusClass = report.reportType === 'lost' ? 'status-lost' :
+                    report.reportType === 'found' ? 'status-found' : 'status-active';
+                const statusText = report.reportType === 'lost' ? 'Perdido' :
+                    report.reportType === 'found' ? 'Encontrado' : 'Activo';
+                return `
+<div class="case-item">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-medium">${report.animalName || 'Sin nombre'}</h4>
+<span class="status-badge ${statusClass}">${statusText}</span>
+</div>
+<p class="text-sm text-gray-600">${report.location || 'Sin ubicación'}</p>
+</div>
+`;
+            }).join('');
+        }
+        // Setup scroll animations
+        function setupScrollAnimations() {
+            const revealElements = document.querySelectorAll('.reveal-element');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [20, 0],
+                            duration: 600,
+                            easing: 'easeOutQuad'
+                        });
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            revealElements.forEach(element => {
+                element.style.opacity = '0';
+                revealObserver.observe(element);
+            });
+        }
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+
+</html>
